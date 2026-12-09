@@ -1,9 +1,12 @@
+import sys
+sys.stdout.reconfigure(encoding="utf-8")
 """
 pipeline_unificado_engomado.py
 Un solo clic para: Extraer de SISGO + Convertir a CSVs finales en la carpeta data/
 APP-ENGOMADO
 """
 import os
+import json
 import re
 import csv
 import time
@@ -258,6 +261,50 @@ def main():
     procesar_pdfs_tiempos()
 
     print("\n" + "="*60)
+    # ==========================================
+    # GENERAR MANIFEST (NUEVO)
+    # ==========================================
+    print("\n" + "="*60)
+    print("📝 Generando manifest.json...")
+    print("="*60)
+
+    import json
+    manifest_path = DATA_SALIDA / "manifest.json"
+
+    CLAVES_MAESTRAS = {
+        "comentarios": "comentarios.csv",
+        "config": "config.csv",
+    }
+
+    manifest = None
+    if manifest_path.exists():
+        try:
+            with open(manifest_path, "r", encoding="utf-8") as f:
+                manifest = json.load(f)
+        except Exception as e:
+            print(f"  ⚠️ No se pudo leer manifest existente: {e}")
+
+    if manifest is None:
+        manifest = {"engomado": []}
+
+    for clave, valor_default in CLAVES_MAESTRAS.items():
+        if clave not in manifest or not manifest[clave]:
+            manifest[clave] = valor_default
+            print(f"  📝 {clave} restaurado a {valor_default}")
+
+    if "engomado" not in manifest:
+        manifest["engomado"] = []
+
+    for csv_file in sorted(DATA_SALIDA.glob("engomado_*.csv")):
+        nombre = csv_file.name
+        if nombre not in manifest["engomado"]:
+            manifest["engomado"].append(nombre)
+            print(f"  📝 Agregado: {nombre}")
+
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2, ensure_ascii=False)
+    print(f"  ✅ manifest.json guardado ({len(manifest['engomado'])} archivos)")
+
     print("✨ ¡PROCESO COMPLETADO CON ÉXITO!")
     print(f"📁 Los archivos CSV finales están listos en: {DATA_SALIDA.resolve()}")
     print("="*60)
