@@ -1430,6 +1430,7 @@ function renderComentarios(fecha) {
     $('badgeComCount').textContent = delDia.length;
 
     const lista = $('comLista');
+    window._comentariosFiltrados = filtrados;
     if (filtrados.length === 0) {
         lista.innerHTML = delDia.length === 0
             ? '<p class="com-vacio">Sin comentarios para esta fecha.</p>'
@@ -1453,7 +1454,6 @@ function renderComentarios(fecha) {
         </div>`;
 
     }).join('');
-    window._comentariosFiltrados = filtrados;
 }
 
 $('formComentario').addEventListener('submit', async (e) => {
